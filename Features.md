@@ -2,7 +2,7 @@ Private Parlor XT's most notable features, and how to use them, are described be
 
 ## Localization
 
-The system messages, log messages, and command descriptions seen in the bot are all pulled from files. One of the existing files in the `locales` folder can be chosen using the `locale` field in the `config.yaml` file.
+The system messages, log messages, and command descriptions seen in the bot are all pulled from files. One of the existing files in the `locales` folder can be chosen using the `locale` field in the configuration file, `config.yaml`.
 
 Alternatively, a copy of a locale file can be made and edited to alter how the messages will appear. This edited file should be located in the same folder as the other locales, and the file can be chosen by updating the `locale` field with the file name, without the `.yaml` extension.
 
@@ -10,7 +10,7 @@ Alternatively, a copy of a locale file can be made and edited to alter how the m
 
 As well as logging to the console and/or a file, log messages can be relayed to a Telegram channel.
 
-To do this, the bot must first be an admin in the channel with the 'post messages' permission. When the `log_channel` field in the `config.yaml` file must is set to the ID of the channel, log messages will then be relayed to the channel. 
+To do this, the bot must first be an admin in the channel with the 'post messages' permission. When the `log_channel` field in the configuration file must is set to the ID of the channel, log messages will then be relayed to the channel. 
 
 If the channel is private, this ID should start with `-100`.
 
@@ -18,7 +18,7 @@ If the channel is private, this ID should start with `-100`.
 
 Over time, information about a message is forgotten by the program once the message is too old and expired. Once forgotten, the message can no longer be replied to, deleted, or interacted with in any way. The duration for which a message may exist is the message lifespan, and can be configured.
 
-The default message lifespan is 24 hours, but can be made to be less or longer than that by setting the `message_lifespan` field in `config.yaml`. Message lifespan can be disabled all together, persisting messages until the bot restarts, by setting `message_lifespan` to `0`
+The default message lifespan is 24 hours, but can be made to be less or longer than that by setting the `message_lifespan` field in the configuration file. Message lifespan can be disabled all together, persisting messages until the bot restarts, by setting `message_lifespan` to `0`
 
 Note that keeping track of messages uses up RAM; the program will use up more RAM keeping message around for longer than if they were kept around for less time.
 
@@ -28,4 +28,68 @@ As well, messages that are [48 hours old or older cannot be deleted](https://cor
 
 Because of the RAM requirements for keeping messages, the database can be used to store messages without using RAM.
 
-Toggling the `database_history` field in `config.yaml` will store message information such as sender ID, receivers, and sent time in the SQLite database used for keeping track of users. This information will persist after a restart, and `message_lifespan` can be safely set to `0` to disable message expiration, keeping messages around forever.
+Toggling the `database_history` field in the configuration file will store message information such as sender ID, receivers, and sent time in the SQLite database used for keeping track of users. This information will persist after a restart, and `message_lifespan` can be safely set to `0` to disable message expiration, keeping messages around forever.
+
+## Statistics
+
+The bot can be made to record statistics during runtime and make them viewable to users by enabling `statistics` in the configuration file.
+
+This field will enable a module that will record the date it started and then record message information. The information the module records is as follows:
+
+* Date that the module was first enabled
+* Total number of messages sent
+* Total number of each type of message sent (Photos, text messages, GIFs)
+* Total number of unoriginal messages sent
+* Total number of upvotes/downvotes
+
+This information can then be viewable using the `/stats` command, which will showcase the following information:
+* Date that the module was first enabled
+* How long the bot has been running
+* Relevant configuration information (Message lifespan, whether or not Robot9000 is enabled, media limit period)
+* Total number of users
+* How many users joined/left today, this week, and this month
+* Total number of messages
+* Total number of messages for each type
+* How many messages were sent today, this week, and this month
+* Total number of upvotes/downvotes
+* How many upvotes/downvotes were sent today, this week, and this month
+* Total number of unoriginal messages
+* Total number of users for each karma level
+
+What information to show can also be modified in a locale file.
+
+## Media Spoilers
+
+Messages containing media such as photos, videos, and animations can be sent with a spoiler animation that covers the contents when `media_spoilers` in the configuration file is enabled.
+
+Otherwise, a message containing media that has already been sent can be given a spoiler using the `/spoiler` command. Using the command on the same message will remove the spoiler.
+
+## Karma Reasons
+
+Upvotes and downvotes can include a reason detailing why the message was upvoted or downvoted when `karma_reasons` is enabled. This reason will be logged and privately sent to the receiving user.
+
+## Kick for Inactivity
+
+Users who have not sent a message for too long can be kicked for inactivity. Setting `inactivity_limit` in the configuration file will kick users from the chat, as though they had used the `/stop` command, if the user has not sent a message in the set number of days.
+
+## Close registration
+
+Disabling `registration_open` in the configuration file will prevent new users from joining. If this is enabled, the `/whitelist` command can be used to manually permit a user to join.
+
+## Pseudonymous Mode
+
+Setting `pseudonymous` in the configuration file will make it so that every user must use a tripcode. This will prompt the user to make a tripcode if the user does not have one, and automatically add the tripcode to every one of the user's messages.
+
+The tripcode can be replaced with a signature composed of flags/Emoji by setting `flag_signatures`
+
+## Secure Tripcodes
+
+A `tripcode_salt` can be set to be used when generating tripcodes, making it more difficult for a tripcode password to be bruteforced.
+
+## Karma Levels
+
+Users can be given a level based on the amount of karma a user has if `karma_levels` is set.
+
+Users can then view their progress towards the next level, and sign messages with the name of their karma level
+
+
