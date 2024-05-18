@@ -125,6 +125,8 @@ Every user has a rank which determines what the user can and cannot do. These ra
 
 A rank with the value `-10` is required by default and will be set if it does not exist in `ranks`. This rank can be renamed, but no permissions given to it will matter, as this rank represents a blacklisted user who cannot chat in the bot.
 
+Users of ranks with values greater than `0` are considered privileged and are not subject to the media limit period, while users of ranks less than `0` can be considered restricted.
+
 Users with ranks that can use the `/ranksay` command can sign a message with the name of the rank. The user can alternatively use a command in the format `/[name]say` where `[name]` is the name of the user's rank. Because commands must be English with only underscores and digits, the name of the rank with all non-English characters stripped will be used for this kind of `/[name]say` command. Names can still have non-English characters, but the generated `/[name]say` command may not be obvious.
 
 The `default_rank` field can be set which will make new users or demoted users members of that rank. The value for this field should match one of the values for a rank set in `ranks`. If it does not, it will be set to `0` and represent a basic user rank.
@@ -155,3 +157,28 @@ Users who do not want to `/sign` and make their usernames public to everyone can
 
 Albums can be relayed by the bot when `relay_media_groups` is set. These albums can contain at most 10 items being photos, videos, animations, or files, just like albums do in general. Each item in the album is considered a message, and any item can be deleted, spoiled, or upvoted without affected the rest of the album.
 
+## Cooldown Configuration
+
+The duration of a cooldown and its severity can be configured using `cooldown_base`, `warn_lifespan`, and `warn_deduction`.
+
+When a user is given a cooldown either from having a message deleted (using `/delete`) or warned, the user cannot send another message for a duration of time. This duration is determined by the `cooldown_base` multiplied by itself according to how many warnings the user has, making cooldowns increase exponentially; the resulting number is the amount of minutes the user is cooldowned. Cooldown durations cannot exceed 1 year, even if the resulting number far exceeds 1 year's worth of minutes.
+
+When a user is cooldowned, a warning is also given that will affect future cooldowns. A warning will eventually expire, making the next cooldown less severe. The time in hours that a warning can exist before expiring is determined by `warn_lifespan`.
+
+A user's hard-earned karma can be removed with each cooldown as well. The amount to remove is determined by `warn_deduction`.
+
+## Karma Economy
+
+Users can be prevented from sending a specific type of message unless they have the sufficient amount of karma. If the user has sufficient karma, that message will be sent and the amount the message was worth will be deducted.
+
+For instance, if `karma_photo` is set to `5`, a user must have 5 karma or more to send a photo. Upon sending the photo, the user's karma will be 5 points less than what it was previously.
+
+A `cutoff_rank` can also be set, making it so that users ranks equal to or greater in value are not required to have a certain amount of karma for any message.
+
+## Configurable Spam Prevention
+
+Spam scores for different message types can be configured, changing how much they are worth towards the `spam_limit`.
+
+If the `spam_handler` is enabled, messages sent by a user will be judged based on their score, and the amount will be added to the user's spam score. If the user's score exceeds `spam_limit`, the user is temporarily cooldowned until their score decreases below the limit. The amount at which spam scores decrease is determined by `decay_amount`, and the interval in seconds at which these scores decay is determined by `spam_interval`. Setting `spam_interval` to `0` will disable spam prevention entirely.
+
+Limits for upvotes, downvotes, and username-signed messages can be configured using `upvote_limit_interval`, `downvote_limit_interval` and `sign_limit_interval`, respectively. These values are measured in seconds and prevent the user from sending another upvote, downvote, or username-signed message within the interval of seconds of sending a previous message of that type. These intervals do not apply if spam prevention is disabled.
