@@ -90,6 +90,33 @@ A `tripcode_salt` can be set to be used when generating tripcodes, making it mor
 
 Users can be given a level based on the amount of karma a user has if `karma_levels` is set.
 
-Users can then view their progress towards the next level, and sign messages with the name of their karma level
+Users can then view their progress towards the next level using the `/karma_info` command, and sign messages with the name of their karma level using the `/ksign` command.
+
+## Robot9000
+
+[Robot9000](https://blog.xkcd.com/2008/01/14/robot9000-and-xkcd-signal-attacking-noise-in-chat/) can be enabled in the bot to enforce uniqueness in text and media.
+
+Setting either or both of `toggle_r9k_text` and `toggle_r9k_media` will enable the Robot9000 module.
+
+With `toggle_r9k_text`, only text in text messages and media captions are judged for uniqueness. This will make the module behave similarly as Robot9000 works on the 4chan /r9k/ board.
+
+With `toggle_r9k_media`, only photos, videos, GIFs, files, and other forms of media are judged for uniqueness.
+
+Both settings can be enabled to judge text and media for uniqueness at the same time.
+
+By default, the contents of forwarded messages are not validated for uniqueness unless `toggle_r9k_forwards` is enabled.
+
+Users who are caught sending unoriginal messages will be automatically notified that the message is not unique. The user can be prevented from sending messages for a period of time if `r9k_cooldown` is enabled. Enabling `r9k_warn` will give the user a warning and a cooldown, which will scale based on the number of warnings the user has. If both are enabled, only `r9k_cooldown` will be relevant; the two fields are mutually exclusive.
+
+Due to Robot9000's validation of text for uniqueness, it is possible for the user to send text with different characters that look similar to bypass the checks. For instance the strings "text" and "𝗍𝖾x𝗍" may look the same but the former uses ASCII and the latter uses some mathematical alphanumeric characters. Robot9000 considers these two strings are different and unique, but their meanings are the same.
+To fix this, the `valid_codepoints` field can be set to contain an array of acceptable characters; text which contains any characters not found in these ranges will be deemed invalid and Robot9000 will not accept them.
+
+These ranges are represented as 2 element arrays of at most 32 bit hexadecimal numbers, describing the start and end of the character range.
+By default, Robot9000 uses the character ranges [0x0000, 0x007F] for ASCII and [0x1F600, 0x1F64F] for basic Emojis. This means that only English text and some Emojis are permitted; anything else, such as Chinese text or food emojis will not be accepted.
+
+To find ranges for other character ranges, the [Unicode Character Code Charts](https://www.unicode.org/charts/) can be used. Some examples of possible character ranges are as follows:
+* [0x0080, 0x00FF] - Latin characters with diacritics
+* [0x4E00, 0x9FFF] - CJK ideographs (Hanzi, Kanji, Hanja)
+* [0x1F900, 0x1F9FF] - Miscellaneous symbols, may be rendered as Emojis on Telegram
 
 
