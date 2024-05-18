@@ -127,4 +127,31 @@ A rank with the value `-10` is required by default and will be set if it does no
 
 Users with ranks that can use the `/ranksay` command can sign a message with the name of the rank. The user can alternatively use a command in the format `/[name]say` where `[name]` is the name of the user's rank. Because commands must be English with only underscores and digits, the name of the rank with all non-English characters stripped will be used for this kind of `/[name]say` command. Names can still have non-English characters, but the generated `/[name]say` command may not be obvious.
 
-The `default_rank` field can be set which will make new users or demoted users members of that rank. The value for this field should match one of the values for a rank set in `ranks`. If it does not, it will be set to `0` and represent a basic user rank. 
+The `default_rank` field can be set which will make new users or demoted users members of that rank. The value for this field should match one of the values for a rank set in `ranks`. If it does not, it will be set to `0` and represent a basic user rank.
+
+## Message and Command Toggles
+
+Specific types of messages and certain commands can be disabled in the configuration file.
+
+For message toggles, these take either `true` or `false`, enabling or disabling users to send messages of that type. For instance, setting `relay_photos` to true will allow users to send photos, while setting `relay_text` to false will prevent users from sending text messages.
+
+Command toggles work similarly, but take a two-element array of either `true` or `false`. The first element determines whether the command is enabled, whereas the second element determines if the command should be registered with [@BotFather](https://t.me/BotFather), so that the command shows up in the menu. For example, setting `enable_info` to `[true, false]` will make that command useable, but will not make it available in the bot menu.
+
+Command and message toggles take precedent over rank permissions. That is, if a command is disabled, a rank with permission to use that command still wont be able to use it. The bot will notify if a rank has a permission for a command or message type that is disabled, and will remove it from that rank during runtime.
+
+## Pin and Unpin Commands
+
+Messages can be pinned to the chat for everybody like a group chat using the `/pin` command.
+
+Messages can be unpinned using the `/unpin` command. This will either unpin the most recently pinned message, or unpin a specific messaged replied to. If using a reply, the message replied to much not have expired.
+
+Users who join after a message is pinned, however, won't see the pinned message since the message does not exist for them.
+
+## Reveal Command
+
+Users who do not want to `/sign` and make their usernames public to everyone can chose to privately reveal their usernames to a specific user being replied to. The username revealed will be logged along with the message replied to.
+
+## Albums
+
+Albums can be relayed by the bot when `relay_media_groups` is set. These albums can contain at most 10 items being photos, videos, animations, or files, just like albums do in general. Each item in the album is considered a message, and any item can be deleted, spoiled, or upvoted without affected the rest of the album.
+
