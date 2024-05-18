@@ -119,4 +119,12 @@ To find ranges for other character ranges, the [Unicode Character Code Charts](h
 * [0x4E00, 0x9FFF] - CJK ideographs (Hanzi, Kanji, Hanja)
 * [0x1F900, 0x1F9FF] - Miscellaneous symbols, may be rendered as Emojis on Telegram
 
+## Ranks
 
+Every user has a rank which determines what the user can and cannot do. These ranks can be configured in the `ranks` field of the configuration file. There can be multiple ranks with varying names and permissions. Permissions can permit users to send different kinds of messages or use certain commands. Permissions for any given rank are described in the [Rank Permissions](https://github.com/Private-Parlor/Private-Parlor-XT/wiki/Rank-Permissions) page.
+
+A rank with the value `-10` is required by default and will be set if it does not exist in `ranks`. This rank can be renamed, but no permissions given to it will matter, as this rank represents a blacklisted user who cannot chat in the bot.
+
+Users with ranks that can use the `/ranksay` command can sign a message with the name of the rank. The user can alternatively use a command in the format `/[name]say` where `[name]` is the name of the user's rank. Because commands must be English with only underscores and digits, the name of the rank with all non-English characters stripped will be used for this kind of `/[name]say` command. Names can still have non-English characters, but the generated `/[name]say` command may not be obvious.
+
+The `default_rank` field can be set which will make new users or demoted users members of that rank. The value for this field should match one of the values for a rank set in `ranks`. If it does not, it will be set to `0` and represent a basic user rank. 
